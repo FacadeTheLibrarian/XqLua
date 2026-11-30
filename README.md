@@ -562,3 +562,21 @@ public void Start() {
 メッセージを読むと同時に次のメッセージまで読めなくするTryConsumeMessageと、メッセージ自体を削除するEraseMessageを追加しました
 なお、TryConsumeMessageを公開する場合は、IConsumableMessageTrayとして公開してください
 また、IConsumableMessageTrayに対してConsumingAwaitableSubscribeで購読するとメッセージの待機と受け取り時の消費が可能です
+
+#### ReactivePropertyに対して購読をする際、初期値を無視することができるようになりました
+```csharp
+_reactiveProperty.SilentSubscribe(value => Debug.Log(value)).AddTo(_disposables);
+```
+ReactivePropertyは、購読時にその購読に対して発火します
+ですが、例えばUIの値に対する購読で「値が変更されたとき、スロットマシンのように回転する演出を入れる」とします
+このままReactivePropertyで購読してしまうと、購読した瞬間も演出が入ってしまいます
+暗幕が開いても演出が出てしまうのはあまりよろしくありません
+そこで
+```csharp
+_reactiveProperty.Skip(1).Subscribe( ... ).AddTo(_disposables);
+```
+というような解決策が考えられます
+
+それを一行で書けるようにしたのが SilentSubscribe になります
+
+なお、ReactiveProperty専用で、オペレータは使用できません
