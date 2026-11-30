@@ -580,3 +580,8 @@ _reactiveProperty.Skip(1).Subscribe( ... ).AddTo(_disposables);
 それを一行で書けるようにしたのが SilentSubscribe になります
 
 なお、ReactiveProperty専用で、オペレータは使用できません
+
+#### MessageTrayの型制限を廃止しました
+これまでMessageTrayにおける型は参照型だけでしたが、Publisherとしての役割を損ねてしまうため型の制限を廃して値型でも扱えるように変更しました
+bool変数1つ分サイズが大きくなります
+大きな影響はないと思いますが、ご注意ください
