@@ -5,7 +5,7 @@ namespace XqLua.Message {
     /// 通常のPublisherに加え、メッセージを保持して取り逃した発火もカバーできる機能を提供するクラス
     /// </summary>
     /// <typeparam name="T">メッセージの型 参照型</typeparam>
-    public sealed class MessageTray<T> : IMessageTray<T>, IConsumableMessageTray<T>, IDisposable {
+    public sealed class MessageTray<T> : IMessageTray<T>, IConsumableMessageTray<T>, IDisposable where T : class {
         /// <summary>
         /// メッセージが届いたときに発火する
         /// </summary>
@@ -15,8 +15,7 @@ namespace XqLua.Message {
         /// <summary>
         /// メッセージの実体
         /// </summary>
-        private T _onTray = default;
-        private bool _isOnTray = false;
+        private T _onTray = null;
 
         /// <summary>
         /// 点ではなく線でイベントを管理するMessageTrayを生成する
@@ -39,11 +38,11 @@ namespace XqLua.Message {
         /// <param name="message">メッセージ</param>
         /// <returns>メッセージが存在するか</returns>
         public bool TryReadMessage(out T message) {
-            if (_isOnTray) {
+            if (_onTray != null) {
                 message = _onTray;
                 return true;
             }
-            message = default;
+            message = null;
             return false;
         }
 
@@ -54,13 +53,12 @@ namespace XqLua.Message {
         /// <param name="message">メッセージ</param>
         /// <returns>メッセージが存在するか</returns>
         public bool TryConsumeMessage(out T message) {
-            if (_isOnTray) {
+            if (_onTray != null) {
                 message = _onTray;
-                _onTray = default;
-                _isOnTray = false;
+                _onTray = null;
                 return true;
             }
-            message = default;
+            message = null;
             return false;
         }
 
@@ -74,7 +72,6 @@ namespace XqLua.Message {
                 throw new ArgumentNullException(nameof(message));
             }
             _onTray = message;
-            _isOnTray = true;
             _onMessageArrived.Invoke(message);
         }
 
@@ -83,8 +80,7 @@ namespace XqLua.Message {
         /// 削除の際にはPutMessageでnullを渡すのではなくこちらを呼んでください
         /// </summary>
         public void EraseMessage() {
-            _onTray = default;
-            _isOnTray = false;
+            _onTray = null;
         }
     }
 }
