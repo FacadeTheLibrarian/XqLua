@@ -127,6 +127,34 @@ namespace XqLua {
         }
 
         /// <summary>
+        /// 購読する
+        /// 通常ReactivePropertyは購読時にも発火するところ、このSubscribeは購読時には発火せず値が変更されたときのみ発火する
+        /// ReactiveProperty.Skip(1).Subscribe()と同じ挙動になる
+        /// </summary>
+        /// <param name="subscriber">呼び出してほしいメソッド</param>
+        /// <returns>購読の解除を担当するDisposableSubscription</returns>
+        /// <exception cref="AccessViolationException">デバッグが有効な場合、すでにDisposeされたPublisherを購読しようとしたときにスローされます</exception>
+        /// <exception cref="ArgumentNullException">デバッグが有効な場合、subscriberがnullの場合にスローされます</exception>
+        public IDisposableSubscription SilentSubscribe(Action<T> subscriber) {
+#if XQLUA_DEBUG
+            if (_isDisposed) {
+                string caller = new StackFrame(1, false).GetMethod().DeclaringType.FullName;
+                throw new AccessViolationException($"すでにDisposeされたPublisherを{caller}が購読しようとしています");
+            }
+            if (subscriber == null) {
+                string caller = new StackFrame(1, false).GetMethod().DeclaringType.FullName;
+                throw new ArgumentNullException($"{caller}でSubscribeを呼ぼうとしたとき、subscriberがnullでした\n購読しようとしたメソッドが入ったクラスがnullだったり、Action<T>変数がnullではないですか？");
+            }
+#endif
+
+            Subscription<T> subscription = new Subscription<T>(subscriber);
+            OnValueChanged += subscription.OnEventInvoked;
+            subscription.SetUnsubscription(() => OnValueChanged -= subscription.OnEventInvoked);
+
+            return subscription;
+        }
+
+        /// <summary>
         /// 値の変更
         /// 値が同じでも強制的にイベントを発火する
         /// </summary>
