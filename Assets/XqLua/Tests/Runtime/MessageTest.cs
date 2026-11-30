@@ -99,6 +99,54 @@ namespace XqLua.Test {
             }
         }
 
+        /// <summary>
+        /// MessageTrayからメッセージを消費した後の取得は失敗するか？
+        /// </summary>
+        [Test]
+        public void ConsumingMessageFromTrayMakesFollowingReadFail() {
+            using MessageTray<BlankMessage> tray = new MessageTray<BlankMessage>();
+
+            // メッセージはまだトレイに入っていないので、TryGetMessageはfalseを返すはず
+            Assert.IsFalse(tray.TryReadMessage(out BlankMessage _));
+
+            tray.PutMessage(BlankMessage.Default);
+
+            if (tray.TryConsumeMessage(out BlankMessage receivedMessage)) {
+                Assert.AreEqual(BlankMessage.Default, receivedMessage);
+            }
+            else {
+                Assert.Fail("Failed to get message from tray");
+            }
+
+            Assert.IsFalse(tray.TryReadMessage(out BlankMessage _));
+        }
+
+        /// <summary>
+        /// メッセージを削除すると、MessageTrayからの取得は失敗するか？
+        /// </summary>
+        [Test]
+        public void EraseMessageShouldWork() {
+            using MessageTray<BlankMessage> tray = new MessageTray<BlankMessage>();
+
+            // メッセージはまだトレイに入っていないので、TryGetMessageはfalseを返すはず
+            Assert.IsFalse(tray.TryReadMessage(out BlankMessage _));
+
+            tray.PutMessage(BlankMessage.Default);
+
+            if (tray.TryReadMessage(out BlankMessage receivedMessage)) {
+                // まだある
+                Assert.AreEqual(BlankMessage.Default, receivedMessage);
+            }
+            else {
+                Assert.Fail("Failed to get message from tray");
+            }
+
+            tray.EraseMessage();
+
+            // 消去したので、もうない
+            Assert.IsFalse(tray.TryReadMessage(out BlankMessage _));
+        }
+
         [TearDown]
         public void TearDown() {
 
