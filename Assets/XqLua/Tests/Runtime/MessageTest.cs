@@ -147,6 +147,51 @@ namespace XqLua.Test {
             Assert.IsFalse(tray.TryReadMessage(out BlankMessage _));
         }
 
+        /// <summary>
+        /// 値型のメッセージは受け取れるか？
+        /// </summary>
+        [Test]
+        public void TakeValueMessageShouldWork() {
+            using MessageTray<int> tray = new MessageTray<int>();
+
+            // メッセージはまだトレイに入っていないので、TryGetMessageはfalseを返すはず
+            Assert.IsFalse(tray.TryReadMessage(out int _));
+
+            tray.PutMessage(42);
+
+            if (tray.TryReadMessage(out int receivedMessage)) {
+                // まだある
+                Assert.AreEqual(42, receivedMessage);
+            }
+            else {
+                Assert.Fail("Failed to get message from tray");
+            }
+        }
+        /// <summary>
+        /// 値型のメッセージを削除できるか？
+        /// </summary>
+        [Test]
+        public void EraseValueMessageShouldWork() {
+            using MessageTray<int> tray = new MessageTray<int>();
+
+            // メッセージはまだトレイに入っていないので、TryGetMessageはfalseを返すはず
+            Assert.IsFalse(tray.TryReadMessage(out int _));
+
+            tray.PutMessage(42);
+
+            if (tray.TryReadMessage(out int receivedMessage)) {
+                // まだある
+                Assert.AreEqual(42, receivedMessage);
+            }
+            else {
+                Assert.Fail("Failed to get message from tray");
+            }
+
+            tray.EraseMessage();
+
+            Assert.IsFalse(tray.TryReadMessage(out int _));
+        }
+
         [TearDown]
         public void TearDown() {
 
