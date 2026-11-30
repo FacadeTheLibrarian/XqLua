@@ -207,6 +207,24 @@ namespace XqLua.Test {
             Assert.AreEqual(2, receiver);
         }
 
+        /// <summary>
+        /// SilentSubscribeが正しく動作するか
+        /// </summary>
+        [Test]
+        public void SilentSubscribeShouldWork() {
+            int receiver = 0;
+
+            ReactiveProperty<int> reactiveProperty = new ReactiveProperty<int>(0);
+
+            reactiveProperty.SilentSubscribe(value => receiver = value).AddTo(_disposables);
+
+            Assert.AreEqual(0, receiver);
+
+            reactiveProperty.Value = 42;
+
+            Assert.AreEqual(42, receiver);
+        }
+
         // NOTE: 追加テスト thx to Claude
 
         /// <summary>
