@@ -560,5 +560,5 @@ public void Start() {
 ### 2026/11/30
 #### MessageTrayにメッセージの消費と削除を追加しました
 メッセージを読むと同時に次のメッセージまで読めなくするTryConsumeMessageと、メッセージ自体を削除するEraseMessageを追加しました
-
 なお、TryConsumeMessageを公開する場合は、IConsumableMessageTrayとして公開してください
+また、IConsumableMessageTrayに対してConsumingAwaitableSubscribeで購読するとメッセージの待機と受け取り時の消費が可能です
