@@ -134,7 +134,7 @@ namespace XqLua.Async {
         /// <param name="tray">購読するMessageTray</param>
         /// <param name="token">キャンセルトークン</param>
         /// <returns>非同期で待機可能なAwaitableオブジェクト</returns>
-        public static async Awaitable<T> AwaitableSubscribeToConsumable<T>(this IConsumableMessageTray<T> tray, CancellationToken token) where T : class {
+        public static async Awaitable<T> ConsumingAwaitableSubscription<T>(this IConsumableMessageTray<T> tray, CancellationToken token) where T : class {
             if (tray.TryConsumeMessage(out T message)) {
                 return message;
             }
@@ -160,6 +160,7 @@ namespace XqLua.Async {
             }
             return result;
         }
+
 
         /// <summary>
         /// Publisherの購読を非同期で待機するための拡張メソッド
