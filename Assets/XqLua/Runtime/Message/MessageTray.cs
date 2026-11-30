@@ -24,12 +24,26 @@ namespace XqLua.Message {
             return false;
         }
 
+        public bool TryConsumeMessage(out T message) {
+            if (_onTray != null) {
+                message = _onTray;
+                _onTray = null;
+                return true;
+            }
+            message = null;
+            return false;
+        }
+
         public void PutMessage(T message) {
             if(message == null) {
                 throw new ArgumentNullException(nameof(message));
             }
             _onTray = message;
             _onMessageArrived.Invoke(message);
+        }
+
+        public void EraseMessage() {
+            _onTray = null;
         }
     }
 }
