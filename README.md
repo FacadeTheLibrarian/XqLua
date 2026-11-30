@@ -556,3 +556,7 @@ public void Start() {
     _slider.OnValueChangedAsPublisher(value => Debug.Log(value)).AddTo(this);
 }
 ```
+
+### 2026/11/30
+#### MessageTrayにメッセージの消費と削除を追加しました
+メッセージを読むと同時に次のメッセージまで読めなくするTryConsumeMessageと、メッセージ自体を削除するEraseMessageが追加しました
