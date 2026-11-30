@@ -1,7 +1,7 @@
 using System;
 
 namespace XqLua.Message {
-    public sealed class MessageTray<T> : IMessageTray<T>, IDisposable where T : class {
+    public sealed class MessageTray<T> : IMessageTray<T>, IConsumableMessageTray<T>, IDisposable where T : class {
         public IPublisher<T> OnMessageArrived => _onMessageArrived;
         private Publisher<T> _onMessageArrived = default;
 
