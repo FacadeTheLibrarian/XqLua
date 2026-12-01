@@ -89,7 +89,7 @@
     }
 
     private void Damage(int value) {
-        _hp.Value - value;
+        _hp.Value -= value;
     }
     
     private void Heal(int value) {
